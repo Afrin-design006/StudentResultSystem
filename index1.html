@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Result System</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { background: #f4f6f8; margin: 0; padding: 20px; }
+    h1 { text-align: center; margin-bottom: 20px; }.container {
+  max-width: 1000px;
+  margin: auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+input, button {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+button {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover { background: #1e4ed8; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+th { background: #f1f5f9; }
+
+.pass { color: green; font-weight: bold; }
+.fail { color: red; font-weight: bold; }
+
+.actions button {
+  background: #ef4444;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+  </style>
+</head>
+<body>
+  <h1>🎓 Student Result System</h1>  <div class="container">
+    <form id="resultForm">
+      <input type="text" id="roll" placeholder="Roll No" required />
+      <input type="text" id="name" placeholder="Student Name" required />
+      <input type="number" id="maths" placeholder="Maths" required />
+      <input type="number" id="science" placeholder="Science" required />
+      <input type="number" id="english" placeholder="English" required />
+      <button type="submit">Add Result</button>
+    </form><table>
+  <thead>
+    <tr>
+      <th>Roll No</th>
+      <th>Name</th>
+      <th>Maths</th>
+      <th>Science</th>
+      <th>English</th>
+      <th>Total</th>
+      <th>Average</th>
+      <th>Grade</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="resultBody"></tbody>
+</table>
+
+  </div>  <script>
+    const form = document.getElementById('resultForm');
+    const tbody = document.getElementById('resultBody');
+
+    let results = JSON.parse(localStorage.getItem('results')) || [];
+    render();
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const roll = document.getElementById('roll').value;
+      const name = document.getElementById('name').value;
+      const maths = +document.getElementById('maths').value;
+      const science = +document.getElementById('science').value;
+      const english = +document.getElementById('english').value;
+
+      const total = maths + science + english;
+      const avg = total / 3;
+
+      let grade = 'C';
+      if (avg >= 80) grade = 'A';
+      else if (avg >= 60) grade = 'B';
+
+      const status = avg >= 40 ? 'Pass' : 'Fail';
+
+      results.push({ roll, name, maths, science, english, total, avg: avg.toFixed(2), grade, status });
+      localStorage.setItem('results', JSON.stringify(results));
+
+      form.reset();
+      render();
+    });
+
+    function render() {
+      tbody.innerHTML = '';
+      results.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.roll}</td>
+          <td>${r.name}</td>
+          <td>${r.maths}</td>
+          <td>${r.science}</td>
+          <td>${r.english}</td>
+          <td>${r.total}</td>
+          <td>${r.avg}</td>
+          <td>${r.grade}</td>
+          <td class="${r.status === 'Pass' ? 'pass' : 'fail'}">${r.status}</td>
+          <td class="actions"><button onclick="removeResult(${i})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function removeResult(index) {
+      results.splice(index, 1);
+      localStorage.setItem('results', JSON.stringify(results));
+      render();
+    }
+  </script></body>
+</html>
